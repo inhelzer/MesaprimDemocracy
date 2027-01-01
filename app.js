@@ -30,6 +30,7 @@ for (const [index, book] of books.entries()) {
   const tile = document.createElement("button");
   tile.type = "button";
   tile.className = "cover";
+  tile.dataset.book = book.file;
   tile.setAttribute("aria-haspopup", "dialog");
   const image = document.createElement("img");
   image.src = "covers/" + encodeURIComponent(book.file.replace(/\.pdf$/i, ".jpg"));
@@ -40,6 +41,20 @@ for (const [index, book] of books.entries()) {
   tile.addEventListener("click", () => openBook(book));
   gallery.append(tile);
 }
+
+function applyPublishedBookOrder() {
+  const order = getComputedStyle(document.documentElement)
+    .getPropertyValue("--book-order").trim().replace(/^["']|["']$/g, "").split(/\s+/);
+  const tiles = new Map(Array.from(gallery.children, tile => [encodeURIComponent(tile.dataset.book), tile]));
+  for (const key of order) {
+    if (!tiles.has(key)) continue;
+    gallery.append(tiles.get(key));
+    tiles.delete(key);
+  }
+  gallery.append(...tiles.values());
+}
+
+window.addEventListener("load", applyPublishedBookOrder, { once: true });
 
 async function openBook(book) {
   const state = { number: 1 };
