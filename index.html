@@ -7,7 +7,15 @@
   <title>מספרים דמוקרטיה | קמפוס פרס חולון</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&amp;family=Heebo:wght@400;700;800&amp;family=Rubik:wght@400;700;800&amp;display=swap">
   <link rel="stylesheet" href="styles.css?v=gallery-alignment">
-  <link rel="stylesheet" href="theme.css">
+  <script>
+    // GitHub Pages may cache the previous stylesheet after a theme publish.
+    const themeStylesheet = document.createElement("link");
+    themeStylesheet.rel = "stylesheet";
+    themeStylesheet.setAttribute("blocking", "render");
+    themeStylesheet.href = "theme.css?v=" + Math.floor(Date.now() / 60000);
+    document.head.append(themeStylesheet);
+  </script>
+  <noscript><link rel="stylesheet" href="theme.css"></noscript>
   <script type="module" src="app.js"></script>
 </head>
 <body>
