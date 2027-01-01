@@ -6,7 +6,7 @@
   <meta name="description" content="ספרי ילדים מפרויקט מספרים דמוקרטיה בקמפוס פרס חולון">
   <title>מספרים דמוקרטיה | קמפוס פרס חולון</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&amp;family=Heebo:wght@400;700;800&amp;family=Rubik:wght@400;700;800&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=gallery-alignment">
+  <link rel="stylesheet" href="styles.css?v=section-backgrounds">
   <script>
     // GitHub Pages may cache the previous stylesheet after a theme publish.
     const themeStylesheet = document.createElement("link");
@@ -26,18 +26,22 @@
     </nav>
     <h1>מספרים דמוקרטיה</h1>
   </header>
-  <main class="gallery-shell">
-    <section class="intro" aria-labelledby="about-title">
-      <h2 id="about-title">אזרחות · נתיב שותפי פיתוח</h2>
-      <p class="question"><strong>שאלה פורייה</strong> מה נכון?</p>
-      <h3>רציונל הפרויקט</h3>
-      <p>מה קורה כשזכויות אדם ועקרונות הדמוקרטיה מקבלים דמויות ועלילה בספר ילדים? דרך הכתיבה והאיור אפשר לבחון דילמות אזרחיות, לבחור נקודת מבט ולספר סיפור שמזמין את הקוראים לשאול שאלות משלהם.</p>
-    </section>
+  <main>
+    <div class="gallery-shell">
+      <section class="intro" aria-labelledby="about-title">
+        <h2 id="about-title">אזרחות · נתיב שותפי פיתוח</h2>
+        <p class="question"><strong>שאלה פורייה</strong> מה נכון?</p>
+        <h3>רציונל הפרויקט</h3>
+        <p>מה קורה כשזכויות אדם ועקרונות הדמוקרטיה מקבלים דמויות ועלילה בספר ילדים? דרך הכתיבה והאיור אפשר לבחון דילמות אזרחיות, לבחור נקודת מבט ולספר סיפור שמזמין את הקוראים לשאול שאלות משלהם.</p>
+      </section>
+    </div>
     <!-- הוסיפי כאן את מהלך הפרויקט, ההנחיות ותוצרי הביניים כשיהיו מוכנים. -->
     <section class="library" id="books" aria-labelledby="books-title">
-      <h2 id="books-title">תוצר סופי – ספרים</h2>
-      <p class="hint">לחצו על כריכה כדי לפתוח את הספר ולדפדף בו.</p>
-      <div id="gallery" class="gallery"></div>
+      <div class="gallery-shell">
+        <h2 id="books-title">תוצר סופי – ספרים</h2>
+        <p class="hint">לחצו על כריכה כדי לפתוח את הספר ולדפדף בו.</p>
+        <div id="gallery" class="gallery"></div>
+      </div>
     </section>
   </main>
   <dialog id="reader" aria-labelledby="reader-title">
