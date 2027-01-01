@@ -75,7 +75,8 @@
   <script>
     const storageKey = "mesaprim-democracy-design-v1";
     const fields = [
-      { key: "paper", label: "רקע הדף", type: "color" },
+      { key: "paper", label: "רקע מעל הגלריה", type: "color" },
+      { key: "gallery-paper", label: "רקע הגלריה", type: "color" },
       { key: "ink", label: "טקסט", type: "color" },
       { key: "hero-background", label: "רקע הבאנר", type: "color" },
       { key: "hero-title", label: "כותרת הבאנר", type: "color" },
@@ -98,6 +99,7 @@
     try { values = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
     let accessToken = "";
     let revision = 0;
+    let galleryHasPublishedColor = false;
 
     function declaration(field, value) {
       if (field.type === "color") return /^#[0-9a-f]{6}$/i.test(value) ? value : "";
@@ -160,18 +162,35 @@
         if (!declaration(field, input.value)) return;
         values[field.key] = input.value;
         refresh();
+        if (field.key === "paper" && !galleryHasPublishedColor && !values["gallery-paper"]) {
+          fields.find(item => item.key === "gallery-paper").input.value = input.value;
+        }
       });
       label.append(input);
       document.querySelector(field.type === "color" ? "#colors" : "#sizes").append(label);
     }
 
+    function colorValue(value) {
+      if (/^#[0-9a-f]{3}$/i.test(value)) {
+        return "#" + [...value.slice(1)].map(digit => digit.repeat(2)).join("");
+      }
+      return /^#[0-9a-f]{6}$/i.test(value) ? value : "";
+    }
+
     function fillFields() {
       const doc = frame.contentDocument;
       const root = doc && frame.contentWindow.getComputedStyle(doc.documentElement);
+      galleryHasPublishedColor = Boolean(colorValue(root?.getPropertyValue("--gallery-paper").trim()));
       for (const field of fields) {
         const current = root?.getPropertyValue("--" + field.key).trim();
         let fallback = field.initial;
-        if (field.type === "color") fallback = /^#[0-9a-f]{6}$/i.test(current) ? current : "#ffffff";
+        if (field.type === "color") {
+          fallback = colorValue(current);
+          if (!fallback && field.key === "gallery-paper") {
+            fallback = colorValue(values.paper) || colorValue(root?.getPropertyValue("--paper").trim());
+          }
+          fallback ||= "#ffffff";
+        }
         if (field.options) fallback = field.options.find(name => current?.includes(name)) || field.options[0];
         if (/^\d+(px)?$/.test(current) && !(field.key === "columns" && doc.documentElement.clientWidth <= 900) &&
           !(field.key === "hero-height" && doc.documentElement.clientWidth <= 680)) {
