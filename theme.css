@@ -1,1 +1,7 @@
 /* שינויים לשכבת העיצוב מתווספים דרך העורך. */
+
+:root {
+  --paper: #ffd6d6;
+  --font: "Assistant", Arial, sans-serif;
+  --gallery-width: 1200px;
+}
