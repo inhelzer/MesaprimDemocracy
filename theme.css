@@ -5,3 +5,11 @@
   --font: "Assistant", Arial, sans-serif;
   --gallery-width: 1200px;
 }
+
+:root {
+  --paper: #ffffff;
+  --ink: #006adb;
+  --reader-overlay: #3d5585;
+  --font: "Assistant", Arial, sans-serif;
+  --gallery-width: 1600px;
+}
