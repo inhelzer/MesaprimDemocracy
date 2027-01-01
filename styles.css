@@ -5,8 +5,8 @@
   --ink: #171717;
   --hero-background: #7695b5;
   --hero-title: var(--ink);
-  --hero-image: url("project-banner.jpg");
-  --hero-height: 41.9048vw;
+  --hero-image: url("project-banner.jpg?v=new-banner");
+  --hero-height: 32.6316vw;
   --title-size: clamp(2.8rem, 7vw, 6.1rem);
   --body-size: 1.125rem;
   --section-size: 2rem;
