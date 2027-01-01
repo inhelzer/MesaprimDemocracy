@@ -17,15 +17,15 @@
     </nav>
     <h1>מספרים דמוקרטיה</h1>
   </header>
-  <main class="shell">
-    <section class="intro" aria-labelledby="about-title">
+  <main>
+    <section class="shell intro" aria-labelledby="about-title">
       <h2 id="about-title">אזרחות · נתיב שותפי פיתוח</h2>
       <p class="question"><strong>שאלה פורייה</strong> מה נכון?</p>
       <h3>רציונל הפרויקט</h3>
       <p>מה קורה כשזכויות אדם ועקרונות הדמוקרטיה מקבלים דמויות ועלילה בספר ילדים? דרך הכתיבה והאיור אפשר לבחון דילמות אזרחיות, לבחור נקודת מבט ולספר סיפור שמזמין את הקוראים לשאול שאלות משלהם.</p>
     </section>
     <!-- הוסיפי כאן את מהלך הפרויקט, ההנחיות ותוצרי הביניים כשיהיו מוכנים. -->
-    <section class="library" id="books" aria-labelledby="books-title">
+    <section class="library gallery-shell" id="books" aria-labelledby="books-title">
       <h2 id="books-title">תוצר סופי – ספרים</h2>
       <p class="hint">לחצו על כריכה כדי לפתוח את הספר ולדפדף בו.</p>
       <div id="gallery" class="gallery"></div>
@@ -34,17 +34,25 @@
   <dialog id="reader" aria-labelledby="reader-title">
     <div class="reader-layout">
       <header class="reader-header">
-        <h2 id="reader-title"></h2>
-        <form method="dialog"><button autofocus>סגירה <span aria-hidden="true">×</span></button></form>
+        <h2 id="reader-title" class="visually-hidden"></h2>
+        <form method="dialog">
+          <button class="reader-close" aria-label="סגירת הספר" autofocus>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 9l14 14M23 9L9 23"/></svg>
+          </button>
+        </form>
       </header>
       <div class="page-view" id="page-view">
         <p id="status" role="status"></p>
         <canvas id="page" role="img" hidden></canvas>
       </div>
       <footer class="reader-controls">
-        <button id="previous" type="button" disabled>→ הקודם</button>
-        <output id="counter" aria-live="polite"></output>
-        <button id="next" type="button" disabled>הבא ←</button>
+        <button id="previous" type="button" aria-label="העמוד הקודם" disabled>
+          <svg viewBox="0 0 88 34" aria-hidden="true"><path d="M5 17h77M61 5l21 12-21 12"/></svg>
+        </button>
+        <output class="visually-hidden" id="counter" aria-live="polite"></output>
+        <button id="next" type="button" aria-label="העמוד הבא" disabled>
+          <svg viewBox="0 0 88 34" aria-hidden="true"><path d="M83 17H6M27 5L6 17l21 12"/></svg>
+        </button>
       </footer>
       <a id="pdf-link" target="_blank" rel="noopener">פתיחת קובץ PDF</a>
     </div>
