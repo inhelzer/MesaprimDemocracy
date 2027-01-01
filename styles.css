@@ -38,8 +38,10 @@ h2 { margin: 0; font-size: var(--section-size); line-height: 1.15; }
 h3 { margin: 20px 0 4px; }
 p { margin: 0; }
 .intro { max-width: 740px; padding-block: 36px 42px; }
-.question { margin-top: 14px; }
-.question strong { margin-inline-end: .4em; }
+.project-facts { margin-block-start: 14px; }
+.project-facts p + p, .intro > p + p { margin-block-start: .65em; }
+.project-timeline { padding-block-end: 36px; }
+.project-timeline img { display: block; width: 100%; height: auto; margin-block-start: 16px; }
 .gallery-shell { width: min(var(--gallery-width), calc(100% - 2 * var(--gallery-gutter))); margin-inline: auto; }
 .library { background: var(--gallery-paper, var(--paper)); }
 .library .gallery-shell { border-top: 1px solid #deded9; padding-block: 32px 64px; }
