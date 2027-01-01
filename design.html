@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>עורך העיצוב | מספרים דמוקרטיה</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: #182523; background: #eef2f0; }
+    main { display: grid; grid-template-columns: 290px minmax(0, 1fr); height: 100dvh; }
+    aside { background: #fff; padding: 20px; overflow: auto; border-inline-end: 1px solid #d7dfdc; }
+    h1 { font-size: 1.4rem; margin: 0 0 8px; }
+    p { margin: 0 0 14px; }
+    fieldset { margin: 0 0 14px; border: 1px solid #d7dfdc; border-radius: 8px; padding: 8px 12px 12px; }
+    legend { font-weight: 700; }
+    label { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 35px; }
+    input, select, button { font: inherit; }
+    input[type=number] { width: 76px; }
+    input[type=file] { width: 100%; margin: 8px 0; }
+    button { cursor: pointer; border: 1px solid #99aaa5; background: white; border-radius: 6px; padding: 6px 10px; }
+    button[type=submit] { background: #173e35; border-color: #173e35; color: #fff; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-block-end: 12px; }
+    .preview { display: grid; grid-template-rows: auto minmax(0,1fr); min-height: 0; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 9px 14px; background: #eef2f0; }
+    iframe { width: 100%; height: 100%; border: 0; background: white; }
+    #notice { font-size: .88rem; }
+    @media (max-width: 700px) {
+      main { height: auto; grid-template-columns: 1fr; }
+      aside { overflow: visible; border: 0; }
+      iframe { height: 72dvh; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <aside aria-labelledby="title">
+      <h1 id="title">עורך העיצוב</h1>
+      <p>השינויים מוצגים בתצוגה המקדימה ונשמרים בדפדפן הזה.</p>
+      <form id="controls">
+        <fieldset id="colors"><legend>צבעים</legend></fieldset>
+        <fieldset id="sizes"><legend>פונט וגדלים</legend></fieldset>
+        <fieldset>
+          <legend>תמונת הבאנר</legend>
+          <label for="upload">העלאת תמונה</label>
+          <input id="upload" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+          <div class="actions">
+            <button id="remove-image" type="button">ללא תמונה</button>
+            <button id="restore-image" type="button">חזרה לתמונה באתר</button>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button type="submit">הורדת theme.css</button>
+          <button id="reset" type="button">איפוס לעיצוב באתר</button>
+        </div>
+      </form>
+      <p id="notice" role="status"></p>
+      <p>לפרסום, העלי את <bdi>theme.css</bdi> לשורש הרפוזיטורי והחליפי את הקובץ הקיים.
+        <a href="https://github.com/inhelzer/MesaprimDemocracy/upload/main" target="_blank" rel="noopener">העלאה ל־GitHub</a>
+      </p>
+    </aside>
+    <section class="preview" aria-label="תצוגה מקדימה">
+      <nav aria-label="ניווט בתצוגה המקדימה">
+        <button id="show-top" type="button">פתיחה</button>
+        <button id="show-books" type="button">גלריית הכריכות</button>
+      </nav>
+      <iframe id="preview" src="index.html" title="תצוגה מקדימה של האתר"></iframe>
+    </section>
+  </main>
+  <script>
+    const storageKey = "mesaprim-democracy-design-v1";
+    const fields = [
+      { key: "paper", label: "רקע הדף", type: "color" },
+      { key: "ink", label: "טקסט", type: "color" },
+      { key: "hero-background", label: "רקע הבאנר", type: "color" },
+      { key: "hero-title", label: "כותרת הבאנר", type: "color" },
+      { key: "reader-overlay", label: "רקע חלון הספר", type: "color" },
+      { key: "reader-background", label: "מסגרת הספר", type: "color" },
+      { key: "font", label: "פונט", options: ["Assistant", "Rubik", "Heebo", "Arial"] },
+      { key: "title-size", label: "כותרת ראשית", min: 24, max: 150, initial: 98 },
+      { key: "body-size", label: "טקסט רגיל", min: 12, max: 32, initial: 18 },
+      { key: "section-size", label: "כותרות משנה", min: 16, max: 64, initial: 32 },
+      { key: "hero-height", label: "גובה הבאנר", min: 160, max: 700, initial: 340 },
+      { key: "gallery-width", label: "רוחב הגלריה", min: 600, max: 2400, initial: 1600 },
+      { key: "gallery-gutter", label: "שולי הגלריה", min: 8, max: 160, initial: 56 },
+      { key: "gap", label: "רווח בין כריכות", min: 4, max: 72, initial: 28 },
+      { key: "columns", label: "כריכות בשורה במחשב", min: 1, max: 8, initial: 5 }
+    ];
+    const frame = document.querySelector("#preview");
+    const notice = document.querySelector("#notice");
+    const upload = document.querySelector("#upload");
+    let values = {};
+    try { values = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+    let publishedRules = "";
+    let revision = 0;
+
+    function declaration(field, value) {
+      if (field.type === "color") return /^#[0-9a-f]{6}$/i.test(value) ? value : "";
+      if (field.options) return field.options.includes(value) ? '"' + value + '", Arial, sans-serif' : "";
+      const number = Number(value);
+      if (!Number.isInteger(number) || number < field.min || number > field.max) return "";
+      if (field.key === "title-size") return "clamp(1.5rem, 7vw, " + number + "px)";
+      return number + (field.key === "columns" ? "" : "px");
+    }
+
+    function draftRules() {
+      const rules = fields.flatMap(field => {
+        const value = declaration(field, values[field.key]);
+        return value ? [{ key: field.key, value }] : [];
+      });
+      if (values.image === null) rules.push({ key: "hero-image", value: "none" });
+      if (/^data:image\/(jpeg|webp);base64,[a-z0-9+/=]+$/i.test(values.image)) {
+        rules.push({ key: "hero-image", value: 'url("' + values.image + '")' });
+      }
+      const block = entries => entries.map(({ key, value }) => "  --" + key + ": " + value + ";").join("\n");
+      const desktopOnly = ["columns", "hero-height", "section-size"];
+      const base = block(rules.filter(rule => !desktopOnly.includes(rule.key)));
+      const tablet = block(rules.filter(rule => rule.key !== "columns" && desktopOnly.includes(rule.key)));
+      const desktop = block(rules.filter(rule => rule.key === "columns"));
+      return [
+        base && ":root {\n" + base + "\n}",
+        tablet && "@media (min-width: 681px) {\n:root {\n" + tablet + "\n}\n}",
+        desktop && "@media (min-width: 901px) {\n:root {\n" + desktop + "\n}\n}"
+      ].filter(Boolean).join("\n");
+    }
+
+    function refresh(save = true) {
+      const style = frame.contentDocument?.querySelector("#design-draft");
+      if (style) style.textContent = draftRules();
+      if (!save) return;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(values));
+        notice.textContent = "הטיוטה נשמרה בדפדפן.";
+      } catch {
+        notice.textContent = "אין מספיק מקום לשמירת הטיוטה בדפדפן. אפשר להוריד את קובץ העיצוב.";
+      }
+    }
+
+    for (const field of fields) {
+      const label = document.createElement("label");
+      const input = document.createElement(field.options ? "select" : "input");
+      label.textContent = field.label;
+      if (field.options) {
+        for (const name of field.options) input.add(new Option(name, name));
+      } else {
+        input.type = field.type || "number";
+        if (!field.type) {
+          input.min = field.min;
+          input.max = field.max;
+          input.step = 1;
+        }
+      }
+      field.input = input;
+      input.addEventListener("input", () => {
+        if (!declaration(field, input.value)) return;
+        values[field.key] = input.value;
+        refresh();
+      });
+      label.append(input);
+      document.querySelector(field.type === "color" ? "#colors" : "#sizes").append(label);
+    }
+
+    function fillFields() {
+      const doc = frame.contentDocument;
+      const root = doc && frame.contentWindow.getComputedStyle(doc.documentElement);
+      for (const field of fields) {
+        const current = root?.getPropertyValue("--" + field.key).trim();
+        let fallback = field.initial;
+        if (field.type === "color") fallback = /^#[0-9a-f]{6}$/i.test(current) ? current : "#ffffff";
+        if (field.options) fallback = field.options.find(name => current?.includes(name)) || field.options[0];
+        if (/^\d+(px)?$/.test(current) && !(field.key === "columns" && doc.documentElement.clientWidth <= 900) &&
+          !(field.key === "hero-height" && doc.documentElement.clientWidth <= 680)) {
+          fallback = parseInt(current, 10);
+        }
+        field.input.value = declaration(field, values[field.key]) ? values[field.key] : fallback;
+      }
+    }
+
+    frame.addEventListener("load", () => {
+      const doc = frame.contentDocument;
+      const style = doc.createElement("style");
+      style.id = "design-draft";
+      doc.head.append(style);
+      fillFields();
+      refresh(false);
+    });
+
+    const published = fetch("theme.css", { cache: "no-cache" }).then(async response => {
+      if (!response.ok) throw new Error("Missing published theme");
+      publishedRules = await response.text();
+    }).catch(() => {
+      notice.textContent = "לא ניתן לטעון את העיצוב שמפורסם באתר. רענני את העורך לפני הייצוא.";
+    });
+
+    upload.addEventListener("change", async () => {
+      const file = upload.files[0];
+      if (!file) return;
+      const request = ++revision;
+      try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        if (request !== revision) return;
+        values.image = canvas.toDataURL("image/webp", .86);
+        refresh();
+      } catch {
+        if (request === revision) notice.textContent = "לא הצלחתי לפתוח את התמונה. אפשר לבחור קובץ JPG, PNG או WebP.";
+      }
+    });
+
+    document.querySelector("#remove-image").onclick = () => {
+      revision++;
+      upload.value = "";
+      values.image = null;
+      refresh();
+    };
+    document.querySelector("#restore-image").onclick = () => {
+      revision++;
+      upload.value = "";
+      delete values.image;
+      refresh();
+    };
+    document.querySelector("#reset").onclick = () => {
+      revision++;
+      values = {};
+      upload.value = "";
+      refresh();
+      fillFields();
+    };
+    document.querySelector("#show-top").onclick = () => frame.contentWindow.scrollTo(0, 0);
+    document.querySelector("#show-books").onclick = () => frame.contentDocument.getElementById("books").scrollIntoView();
+
+    document.querySelector("#controls").addEventListener("submit", async event => {
+      event.preventDefault();
+      await published;
+      if (!publishedRules) return;
+      const css = publishedRules.trimEnd() + "\n\n" + draftRules() + "\n";
+      const url = URL.createObjectURL(new Blob([css], { type: "text/css;charset=utf-8" }));
+      const download = document.createElement("a");
+      download.href = url;
+      download.download = "theme.css";
+      download.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  </script>
+</body>
+</html>
