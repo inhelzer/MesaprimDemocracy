@@ -23,6 +23,12 @@
     .preview { display: grid; grid-template-rows: auto minmax(0,1fr); min-height: 0; }
     nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 9px 14px; background: #eef2f0; }
     iframe { width: 100%; height: 100%; border: 0; background: white; }
+    .book-list { list-style: none; margin: 0; padding: 0; max-height: 350px; overflow: auto; }
+    .book-list li { display: flex; align-items: center; gap: 8px; padding: 6px; border: 1px solid #d7dfdc; border-radius: 6px; margin-block: 5px; cursor: grab; }
+    .book-list li.drag-target { outline: 2px solid #173e35; outline-offset: -2px; }
+    .book-list img { width: 34px; height: 34px; object-fit: contain; }
+    .book-list span { flex: 1; font-size: .83rem; }
+    .book-list button { padding: 2px 5px; }
     #notice { font-size: .88rem; }
     @media (max-width: 700px) {
       main { height: auto; grid-template-columns: 1fr; }
@@ -47,6 +53,11 @@
             <button id="remove-image" type="button">ללא תמונה</button>
             <button id="restore-image" type="button">חזרה לתמונה באתר</button>
           </div>
+        </fieldset>
+        <fieldset>
+          <legend>סדר הספרים</legend>
+          <p>גררי את הכריכות ברשימה. הראשונה תופיע בצד ימין בגלריה.</p>
+          <ol id="book-order" class="book-list"></ol>
         </fieldset>
         <div class="actions">
           <button type="submit" id="publish">פרסום והורדת קובץ</button>
@@ -99,6 +110,9 @@
     try { values = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
     let accessToken = "";
     let revision = 0;
+    const orderList = document.querySelector("#book-order");
+    let publishedBooks = [];
+    let draggedBook = null;
     let galleryHasPublishedColor = false;
 
     function declaration(field, value) {
@@ -118,6 +132,9 @@
       if (values.image === null) rules.push({ key: "hero-image", value: "none" });
       if (/^data:image\/(jpeg|webp);base64,[a-z0-9+/=]+$/i.test(values.image)) {
         rules.push({ key: "hero-image", value: 'url("' + values.image + '")' });
+      }
+      if (Array.isArray(values.order) && values.order.every(file => typeof file === "string")) {
+        rules.push({ key: "book-order", value: '"' + values.order.map(encodeURIComponent).join(" ") + '"' });
       }
       const block = entries => entries.map(({ key, value }) => "  --" + key + ": " + value + ";").join("\n");
       const desktopOnly = ["columns", "hero-height", "section-size"];
@@ -200,12 +217,90 @@
       }
     }
 
+    function orderedBooks() {
+      const positions = new Map((Array.isArray(values.order) ? values.order : []).map((file, index) => [file, index]));
+      return [...publishedBooks].sort((first, second) =>
+        (positions.get(first.dataset.book) ?? Infinity) - (positions.get(second.dataset.book) ?? Infinity));
+    }
+
+    function moveBook(file, target, direction) {
+      const order = orderedBooks().map(tile => tile.dataset.book);
+      const from = order.indexOf(file);
+      const to = target === undefined ? from + direction : order.indexOf(target);
+      if (from < 0 || to < 0 || to >= order.length || from === to) return;
+      order.splice(from, 1);
+      order.splice(to, 0, file);
+      values.order = order;
+      refresh();
+      showBookOrder(file, direction);
+    }
+
+    function showBookOrder(focusedBook, direction) {
+      const books = orderedBooks();
+      frame.contentDocument.querySelector("#gallery")?.append(...books);
+      orderList.replaceChildren();
+      books.forEach((tile, index) => {
+        const item = document.createElement("li");
+        const file = tile.dataset.book;
+        const cover = tile.querySelector("img");
+        item.draggable = true;
+        const image = document.createElement("img");
+        image.alt = "";
+        image.draggable = false;
+        image.src = cover.src;
+        const name = document.createElement("span");
+        name.textContent = cover.alt;
+        item.append(image, name);
+        for (const [delta, icon, label] of [[-1, "↑", "הקדמת"], [1, "↓", "איחור"]]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = icon;
+          button.setAttribute("aria-label", label + " הספר " + cover.alt);
+          button.disabled = index + delta < 0 || index + delta >= books.length;
+          button.onclick = () => moveBook(file, undefined, delta);
+          item.append(button);
+        }
+        item.addEventListener("dragstart", event => {
+          draggedBook = file;
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", file);
+        });
+        item.addEventListener("dragover", event => {
+          if (!draggedBook || draggedBook === file) return;
+          event.preventDefault();
+          item.classList.add("drag-target");
+        });
+        item.addEventListener("dragleave", event => {
+          if (!item.contains(event.relatedTarget)) item.classList.remove("drag-target");
+        });
+        item.addEventListener("drop", event => {
+          event.preventDefault();
+          item.classList.remove("drag-target");
+          const source = draggedBook;
+          draggedBook = null;
+          if (source) moveBook(source, file);
+        });
+        item.addEventListener("dragend", () => {
+          draggedBook = null;
+          orderList.querySelector(".drag-target")?.classList.remove("drag-target");
+        });
+        orderList.append(item);
+        if (file === focusedBook && direction) {
+          const buttons = item.querySelectorAll("button");
+          const preferred = buttons[direction < 0 ? 0 : 1];
+          (preferred.disabled ? buttons[direction < 0 ? 1 : 0] : preferred).focus();
+        }
+      });
+    }
+
     frame.addEventListener("load", () => {
       const doc = frame.contentDocument;
       const style = doc.createElement("style");
       style.id = "design-draft";
       doc.head.append(style);
       fillFields();
+      publishedBooks = Array.from(doc.querySelectorAll("#gallery [data-book]"));
+      showBookOrder();
       refresh(false);
     });
 
@@ -247,6 +342,7 @@
       upload.value = "";
       refresh();
       fillFields();
+      showBookOrder();
     };
     document.querySelector("#show-top").onclick = () => frame.contentWindow.scrollTo(0, 0);
     document.querySelector("#show-books").onclick = () => frame.contentDocument.getElementById("books").scrollIntoView();
