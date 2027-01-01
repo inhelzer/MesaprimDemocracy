@@ -49,14 +49,20 @@
           </div>
         </fieldset>
         <div class="actions">
-          <button type="submit">הורדת theme.css</button>
+          <button type="submit" id="publish">פרסום והורדת קובץ</button>
           <button id="reset" type="button">איפוס לעיצוב באתר</button>
         </div>
       </form>
       <p id="notice" role="status"></p>
-      <p>לפרסום, העלי את <bdi>theme.css</bdi> לשורש הרפוזיטורי והחליפי את הקובץ הקיים.
-        <a href="https://github.com/inhelzer/MesaprimDemocracy/upload/main" target="_blank" rel="noopener">העלאה ל־GitHub</a>
-      </p>
+      <details id="connection">
+        <summary>חיבור ל־GitHub</summary>
+        <p>צרי מפתח גישה מוגבל ל־<bdi>MesaprimDemocracy</bdi>, עם הרשאת <bdi>Contents: Read and write</bdi>.</p>
+        <p><a href="https://github.com/settings/personal-access-tokens/new?name=MesaprimDemocracy%20Design&amp;description=Publish%20theme.css&amp;target_name=inhelzer&amp;contents=write" target="_blank" rel="noopener noreferrer">יצירת מפתח ב־GitHub</a></p>
+        <label for="github-token">מפתח גישה</label>
+        <input id="github-token" type="password" autocomplete="off" spellcheck="false">
+        <p>ההרשאה נשמרת בזיכרון עד לסגירת העורך או לרענון הדף.</p>
+        <button id="disconnect" type="button">ניתוק</button>
+      </details>
     </aside>
     <section class="preview" aria-label="תצוגה מקדימה">
       <nav aria-label="ניווט בתצוגה המקדימה">
@@ -90,7 +96,7 @@
     const upload = document.querySelector("#upload");
     let values = {};
     try { values = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
-    let publishedRules = "";
+    let accessToken = "";
     let revision = 0;
 
     function declaration(field, value) {
@@ -184,13 +190,6 @@
       refresh(false);
     });
 
-    const published = fetch("theme.css", { cache: "no-cache" }).then(async response => {
-      if (!response.ok) throw new Error("Missing published theme");
-      publishedRules = await response.text();
-    }).catch(() => {
-      notice.textContent = "לא ניתן לטעון את העיצוב שמפורסם באתר. רענני את העורך לפני הייצוא.";
-    });
-
     upload.addEventListener("change", async () => {
       const file = upload.files[0];
       if (!file) return;
@@ -233,17 +232,116 @@
     document.querySelector("#show-top").onclick = () => frame.contentWindow.scrollTo(0, 0);
     document.querySelector("#show-books").onclick = () => frame.contentDocument.getElementById("books").scrollIntoView();
 
-    document.querySelector("#controls").addEventListener("submit", async event => {
-      event.preventDefault();
-      await published;
-      if (!publishedRules) return;
-      const css = publishedRules.trimEnd() + "\n\n" + draftRules() + "\n";
+    const tokenInput = document.querySelector("#github-token");
+    const connection = document.querySelector("#connection");
+    const publish = document.querySelector("#publish");
+    const githubFile = "https://api.github.com/repos/inhelzer/MesaprimDemocracy/contents/theme.css";
+
+    document.querySelector("#disconnect").onclick = () => {
+      accessToken = "";
+      tokenInput.value = "";
+      notice.textContent = "החיבור ל־GitHub נותק.";
+    };
+
+    function encodeCss(css) {
+      const bytes = new TextEncoder().encode(css);
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+      }
+      return btoa(binary);
+    }
+
+    function downloadCss(css) {
       const url = URL.createObjectURL(new Blob([css], { type: "text/css;charset=utf-8" }));
       const download = document.createElement("a");
       download.href = url;
       download.download = "theme.css";
       download.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function githubRequest(url, headers, options) {
+      const response = await fetch(url, { ...options, headers, cache: "no-store", redirect: "error" });
+      if (response.ok) return response.json();
+      if (response.status === 401 || response.status === 403) {
+        throw new Error("בדקי שמפתח הגישה בתוקף וכולל הרשאת כתיבה לרפוזיטורי.");
+      }
+      if (response.status === 409 || response.status === 422) {
+        throw new Error("GitHub לא קיבל את העדכון. אם בוצעה עריכה במקביל, אפשר לנסות שוב.");
+      }
+      throw new Error("GitHub החזיר שגיאה (" + response.status + ").");
+    }
+
+    document.querySelector("#controls").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (publish.disabled) return;
+      const candidate = tokenInput.value.trim() || accessToken;
+      if (!candidate.startsWith("github_pat_")) {
+        connection.open = true;
+        tokenInput.focus();
+        notice.textContent = "כדי לפרסם, הזיני מפתח גישה מוגבל של GitHub ולחצי שוב על פרסום.";
+        return;
+      }
+
+      const draft = draftRules().trim();
+      if (!draft) {
+        notice.textContent = "אין שינויים בטיוטה לפרסום.";
+        return;
+      }
+
+      tokenInput.value = "";
+      accessToken = candidate;
+      publish.disabled = true;
+      notice.textContent = "מעדכן את העיצוב ב־GitHub…";
+      const headers = {
+        Authorization: "Bearer " + candidate,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      try {
+        const file = await githubRequest(githubFile + "?ref=main", headers);
+        if (file.type !== "file" || !file.sha) throw new Error("קובץ העיצוב לא נמצא ברפוזיטורי.");
+        let existing;
+        if (file.encoding === "base64") {
+          const bytes = Uint8Array.from(atob(file.content), char => char.charCodeAt(0));
+          existing = new TextDecoder().decode(bytes).trimEnd();
+        } else {
+          const response = await fetch(githubFile + "?ref=main", {
+            headers: { ...headers, Accept: "application/vnd.github.raw+json" },
+            cache: "no-store",
+            redirect: "error"
+          });
+          if (!response.ok) throw new Error("לא הצלחתי לקרוא את קובץ העיצוב הקיים.");
+          existing = (await response.text()).trimEnd();
+        }
+
+        const unchanged = existing.endsWith(draft);
+        const css = unchanged ? existing + "\n" : existing + "\n\n" + draft + "\n";
+        if (!unchanged) {
+          await githubRequest(githubFile, headers, {
+            method: "PUT",
+            body: JSON.stringify({
+              message: "Update site design from the editor",
+              content: encodeCss(css),
+              sha: file.sha,
+              branch: "main"
+            })
+          });
+        }
+        downloadCss(css);
+        notice.textContent = unchanged
+          ? "העיצוב הזה כבר מעודכן ב־GitHub. העותק יורד עכשיו."
+          : "העיצוב עודכן ב־GitHub והעותק יורד עכשיו. האתר יתעדכן בסיום הפריסה.";
+        connection.open = false;
+      } catch (error) {
+        notice.textContent = error instanceof TypeError
+          ? "החיבור נקטע. לפני ניסיון נוסף, כדאי לבדוק אם העדכון מופיע ב־GitHub."
+          : error.message;
+      } finally {
+        publish.disabled = false;
+      }
     });
   </script>
 </body>
