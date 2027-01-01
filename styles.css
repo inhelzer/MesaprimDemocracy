@@ -4,9 +4,9 @@
   --paper: #fff;
   --ink: #171717;
   --hero-background: #7695b5;
-  --hero-title: #ffda53;
-  --hero-image: url("https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQdQZMxKhdQ6EZ6OwJs9T8CH8moSgy_LmErZU-LJgc_NBP5Ua0Jv_2uD-aBaAvqoM-L6MC7YYOOdQZm-Dbrc1WAoyVj2mnkVRFfkmTvD6hl6Mrk7uB6ezF0WXc1hsdlTWlkLEjTewg1efLGF74L8arOdrHGf-No3eVlp8BNUcY58k_EM389jjK-y37HMZ9Q=w16383");
-  --hero-height: 340px;
+  --hero-title: var(--ink);
+  --hero-image: url("project-banner.jpg");
+  --hero-height: 41.9048vw;
   --title-size: clamp(2.8rem, 7vw, 6.1rem);
   --body-size: 1.125rem;
   --section-size: 2rem;
@@ -25,15 +25,13 @@ body { margin: 0; color: var(--ink); background: var(--paper); font: var(--body-
 body:has(dialog[open]) { overflow: hidden; }
 .shell { width: min(var(--content-width), calc(100% - 48px)); margin-inline: auto; }
 .hero {
-  min-height: var(--hero-height);
-  display: grid;
-  grid-template-rows: auto 1fr;
-  background: linear-gradient(#15292173, transparent 48%), var(--hero-image) center / cover, var(--hero-background);
+  height: var(--hero-height);
+  background: var(--hero-image) center / cover no-repeat, var(--hero-background);
 }
 nav { display: flex; gap: 24px; justify-content: space-between; align-items: center; padding-block: 16px; }
-nav a { color: white; font-weight: 700; text-decoration: none; text-shadow: 0 1px 4px #252525; }
+nav a { color: var(--ink); font-weight: 700; text-decoration: none; }
 nav a:hover { text-decoration: underline; }
-h1 { align-self: center; text-align: center; margin: 0 16px 42px; color: var(--hero-title); font-size: var(--title-size); line-height: 1.02; font-weight: 800; }
+h1 { text-align: center; margin: 12px 16px 26px; color: var(--hero-title); font-size: var(--title-size); line-height: 1.02; font-weight: 800; }
 h2 { margin: 0; font-size: var(--section-size); line-height: 1.15; }
 h3 { margin: 20px 0 4px; }
 p { margin: 0; }
@@ -113,7 +111,7 @@ canvas { display: block; max-width: 100%; max-height: 100%; object-fit: contain;
   :root { --columns: 3; }
 }
 @media (max-width: 680px) {
-  :root { --columns: 2; --hero-height: 245px; --section-size: 1.55rem; }
+  :root { --columns: 2; --section-size: 1.55rem; }
   .shell { width: calc(100% - 32px); }
   #pdf-link { inset-block-end: auto; inset-block-start: 22px; }
 }

@@ -80,7 +80,7 @@
         <button id="show-top" type="button">פתיחה</button>
         <button id="show-books" type="button">גלריית הכריכות</button>
       </nav>
-      <iframe id="preview" src="index.html?v=project-timeline" title="תצוגה מקדימה של האתר"></iframe>
+      <iframe id="preview" src="index.html?v=photo-banner" title="תצוגה מקדימה של האתר"></iframe>
     </section>
   </main>
   <script>
@@ -90,14 +90,14 @@
       { key: "gallery-paper", label: "רקע הגלריה", type: "color" },
       { key: "ink", label: "טקסט", type: "color" },
       { key: "hero-background", label: "רקע הבאנר", type: "color" },
-      { key: "hero-title", label: "כותרת הבאנר", type: "color" },
+      { key: "hero-title", label: "צבע הכותרת הראשית", type: "color" },
       { key: "reader-overlay", label: "רקע חלון הספר", type: "color" },
       { key: "reader-background", label: "מסגרת הספר", type: "color" },
       { key: "font", label: "פונט", options: ["Assistant", "Rubik", "Heebo", "Arial"] },
       { key: "title-size", label: "כותרת ראשית", min: 24, max: 150, initial: 98 },
       { key: "body-size", label: "טקסט רגיל", min: 12, max: 32, initial: 18 },
       { key: "section-size", label: "כותרות משנה", min: 16, max: 64, initial: 32 },
-      { key: "hero-height", label: "גובה הבאנר", min: 160, max: 700, initial: 340 },
+      { key: "hero-height", label: "גובה הבאנר", min: 160, max: 1200, initial: 660 },
       { key: "gallery-width", label: "רוחב הגלריה", min: 600, max: 2400, initial: 1600 },
       { key: "gallery-gutter", label: "שולי הגלריה", min: 8, max: 160, initial: 56 },
       { key: "gap", label: "רווח בין כריכות", min: 4, max: 72, initial: 28 },
@@ -201,6 +201,9 @@
       for (const field of fields) {
         const current = root?.getPropertyValue("--" + field.key).trim();
         let fallback = field.initial;
+        if (field.key === "hero-height" && current?.endsWith("vw")) {
+          fallback = Math.round(parseFloat(current) * doc.documentElement.clientWidth / 100);
+        }
         if (field.type === "color") {
           fallback = colorValue(current);
           if (!fallback && field.key === "gallery-paper") {
