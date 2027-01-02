@@ -1,4 +1,4 @@
-import { books } from "./books.js";
+import { books } from "./books.js?v=camon";
 
 const gallery = document.querySelector("#gallery");
 const reader = document.querySelector("#reader");

@@ -30,5 +30,37 @@ export const books = [
   {
     "file": "carcom8.pdf",
     "title": "אסון השיטפון"
+  },
+  {
+    "file": "camonSpreads1.pdf",
+    "title": "סל ענקי של גזרים"
+  },
+  {
+    "file": "camonSpreads2.pdf",
+    "title": "היער של כולנו"
+  },
+  {
+    "file": "camonSpreads3.pdf",
+    "title": "הברווזון הצולע"
+  },
+  {
+    "file": "camonSpreads4.pdf",
+    "title": "החוק המוזר של הדוב בלטזר"
+  },
+  {
+    "file": "camonSpreads5.pdf",
+    "title": "סודות בין כלובים"
+  },
+  {
+    "file": "camonSpreads6.pdf",
+    "title": "הצבועה האמיצה"
+  },
+  {
+    "file": "camonSpreads7.pdf",
+    "title": "חסידות נודדות"
+  },
+  {
+    "file": "camonSpreads8.pdf",
+    "title": "קזובה השחיינית"
   }
 ];
