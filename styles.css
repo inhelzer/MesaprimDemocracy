@@ -127,3 +127,7 @@ canvas { display: block; max-width: 100%; max-height: 100%; object-fit: contain;
   #pdf-link { inset-block-end: auto; inset-block-start: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.project-topics { padding-block-end: 36px; }
+.project-topics ul { margin-block: 16px 0; padding-inline-start: 1.4em; }
+.project-topics li + li, .project-topics li p { margin-block-start: .65em; }
