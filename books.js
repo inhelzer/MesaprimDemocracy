@@ -62,5 +62,33 @@ export const books = [
   {
     "file": "camonSpreads8.pdf",
     "title": "קזובה השחיינית"
+  },
+  {
+    "file": "cutnaSpreads1.pdf",
+    "title": "מה קורה כשטליות פועות?"
+  },
+  {
+    "file": "cutnaSpreads2.pdf",
+    "title": "שיויון במקור"
+  },
+  {
+    "file": "cutnaSpreads3.pdf",
+    "title": "מזמור הבוקר"
+  },
+  {
+    "file": "cutnaSpreads4.pdf",
+    "title": "זאבי הסוואנה"
+  },
+  {
+    "file": "cutnaSpreads5.pdf",
+    "title": "הג׳ירפה שראתה הכל"
+  },
+  {
+    "file": "cutnaSpreads6.pdf",
+    "title": "הים שהפסיק לחייך"
+  },
+  {
+    "file": "cutnaSpreads7.pdf",
+    "title": "מי אמר שטווסית לא יכולה?"
   }
 ];
