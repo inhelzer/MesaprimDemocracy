@@ -60,3 +60,16 @@
   --gap: 25px;
   --book-order: "carcom2.pdf carcom5_Small.pdf carcom1.pdf carcom3.pdf carcom4.pdf carcom6.pdf carcom7_Small.pdf carcom8.pdf";
 }
+
+:root {
+  --paper: #ffffff;
+  --gallery-paper: #b5e1f7;
+  --ink: #0584d1;
+  --hero-background: #ffffff;
+  --hero-title: #fb1f44;
+  --reader-overlay: #089ee8;
+  --font: "Assistant", Arial, sans-serif;
+  --gallery-width: 1350px;
+  --gap: 25px;
+  --book-order: "carcom2.pdf carcom5_Small.pdf carcom1.pdf carcom3.pdf carcom4.pdf carcom6.pdf carcom7_Small.pdf carcom8.pdf";
+}
