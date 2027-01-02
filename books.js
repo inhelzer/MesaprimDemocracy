@@ -90,5 +90,37 @@ export const books = [
   {
     "file": "cutnaSpreads7.pdf",
     "title": "מי אמר שטווסית לא יכולה?"
+  },
+  {
+    "file": "CalanitSpreads1.pdf",
+    "title": "חוות הקשת"
+  },
+  {
+    "file": "CalanitSpreads2.pdf",
+    "title": "הדבורה ההפוכה"
+  },
+  {
+    "file": "CalanitSpreads3.pdf",
+    "title": "הדרך אל החופש"
+  },
+  {
+    "file": "CalanitSpreads4.pdf",
+    "title": "השדה של כולם"
+  },
+  {
+    "file": "CalanitSpreads5.pdf",
+    "title": "מי שומר על היער"
+  },
+  {
+    "file": "CalanitSpreads6.pdf",
+    "title": "היער של הצבועים והעיר של הכלבים"
+  },
+  {
+    "file": "CalanitSpreads7.pdf",
+    "title": "הצב שאהב פרטיות"
+  },
+  {
+    "file": "CalanitSpreads8.pdf",
+    "title": "העולם הקטן של הדבורים"
   }
 ];

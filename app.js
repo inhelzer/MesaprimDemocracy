@@ -1,4 +1,4 @@
-import { books } from "./books.js?v=cutna";
+import { books } from "./books.js?v=calanit";
 
 const gallery = document.querySelector("#gallery");
 const reader = document.querySelector("#reader");
