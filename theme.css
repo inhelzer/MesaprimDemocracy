@@ -32,7 +32,6 @@
   --reader-overlay: #089ee8;
   --font: "Assistant", Arial, sans-serif;
   --gallery-width: 1600px;
-  --book-order: "carcom2.pdf carcom5_Small.pdf carcom1.pdf carcom3.pdf carcom4.pdf carcom6.pdf carcom7_Small.pdf carcom8.pdf";
 }
 
 :root {
@@ -45,7 +44,6 @@
   --font: "Assistant", Arial, sans-serif;
   --gallery-width: 1250px;
   --gap: 25px;
-  --book-order: "carcom2.pdf carcom5_Small.pdf carcom1.pdf carcom3.pdf carcom4.pdf carcom6.pdf carcom7_Small.pdf carcom8.pdf";
 }
 
 :root {
@@ -58,7 +56,6 @@
   --font: "Assistant", Arial, sans-serif;
   --gallery-width: 1300px;
   --gap: 25px;
-  --book-order: "carcom2.pdf carcom5_Small.pdf carcom1.pdf carcom3.pdf carcom4.pdf carcom6.pdf carcom7_Small.pdf carcom8.pdf";
 }
 
 :root {
@@ -71,5 +68,8 @@
   --font: "Assistant", Arial, sans-serif;
   --gallery-width: 1350px;
   --gap: 25px;
-  --book-order: "carcom2.pdf carcom5_Small.pdf carcom1.pdf carcom3.pdf carcom4.pdf carcom6.pdf carcom7_Small.pdf carcom8.pdf";
+}
+
+:root {
+  --book-order: "carcom3.pdf CalanitSpreads3.pdf carcom4.pdf cutnaSpreads6.pdf CalanitSpreads5.pdf camonSpreads7.pdf carcom7_Small.pdf cutnaSpreads5.pdf cutnaSpreads2.pdf carcom8.pdf CalanitSpreads7.pdf CalanitSpreads2.pdf camonSpreads3.pdf carcom1.pdf cutnaSpreads3.pdf carcom6.pdf camonSpreads8.pdf CalanitSpreads1.pdf CalanitSpreads4.pdf CalanitSpreads6.pdf camonSpreads2.pdf CalanitSpreads8.pdf camonSpreads6.pdf cutnaSpreads4.pdf cutnaSpreads7.pdf cutnaSpreads1.pdf camonSpreads4.pdf carcom5_Small.pdf carcom2.pdf camonSpreads1.pdf camonSpreads5.pdf";
 }
