@@ -128,7 +128,10 @@ canvas { display: block; max-width: 100%; max-height: 100%; object-fit: contain;
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-.project-topics { padding-block-end: 36px; }
+.project-topics { padding-block-end: 36px; container-type: inline-size; }
+@container (min-width: 454px) {
+  .topic-grid .topic-wide { grid-column: span 2; }
+}
 .topic-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
